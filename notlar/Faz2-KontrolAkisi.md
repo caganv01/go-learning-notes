@@ -1,6 +1,6 @@
 # 📚 Faz 2 — Kontrol Akışı (for, if-else, switch, defer)
 
-> Gün 8-14 — Döngüler, koşullar, seçim yapısı, erteleme.
+> Döngüler, koşullar, seçim yapısı ve erteleme. Kod parçaları kavramsal örneklerdir; son bölüm tam programdır. `aç`, `dosyayıAc` ve benzeri yardımcı adlar gerçek standart kütüphane API'leri değildir.
 
 ---
 
@@ -118,7 +118,7 @@ if port == 443 {
 ```
 
 **Önemli:**
-- **Parantez yok** (`if port == 443` — `if (port == 443)` değil)
+- Koşul parantezi zorunlu değildir; `if (port == 443)` de geçerlidir. Alışılmış Go yazımı `if port == 443` biçimidir.
 - **`{}` zorunlu** (tek satırlı bile)
 
 **Pratik:**
@@ -153,7 +153,7 @@ if port == 443 {
 
 ---
 
-### C) 🎯 If + Kısa Statement (Go'ya Özgü!)
+### C) 🎯 If + Kısa Statement
 
 **Ne işe yarar?** If'in koşulundan **hemen öncesinde** bir işlem yapabilirsin.
 
@@ -184,7 +184,7 @@ if err := dosyayıAc("scan.txt"); err != nil {
 }
 ```
 
-> **Ders:** Bu yapı `&&` (VE) değildir — bir **ön-işlem + koşul** yapısıdır. Go'ya özgü.
+> **Ders:** Bu yapı `&&` (VE) değildir — bir **ön-işlem + koşul** yapısıdır. Go'da kullanılan bir başlangıç ifadesidir.
 
 ---
 
@@ -332,7 +332,7 @@ func dosyayıOku() {
     
     veri := dosya.Oku()
     if veri == "" {
-        return  // ❌ dosya kapalı kalır! (kapama unuttuk)
+        return  // ❌ dosya açık kalır; kapatma unutuldu
     }
     
     fmt.Println(veri)
@@ -344,7 +344,7 @@ func dosyayıOku() {
 ```go
 func dosyayıOku() {
     dosya := aç("scan.txt")
-    defer dosya.Kapat()  // ne olursa olsun, sonunda kapanacak
+    defer dosya.Kapat()  // Bu fonksiyon dönerken çalışır
     
     veri := dosya.Oku()
     if veri == "" {
@@ -356,7 +356,7 @@ func dosyayıOku() {
 }
 ```
 
-> **Ders:** Defer = "kapı çıkarken ışığı söndür". Çıkarken nereye çıkarsan çık, ışık söneceğini biliyorsun.
+> **Ders:** `defer`, çevreleyen fonksiyon dönerken (panic ile yığın açılırken de) çalışır. `os.Exit` veya sürecin zorla sonlandırılması gibi durumlarda çalışacağı garanti edilmez. Gerçek dosya kodunda önce açma hatasını kontrol et, sonra `defer file.Close()` kaydet.
 
 ---
 
@@ -411,7 +411,7 @@ func main() {
 | **For (while)** | `for i < 10` | Koşul sağlandıkça |
 | **For (sonsuz)** | `for { break }` | Sonsuz, break ile çık |
 | **For (range)** | `for i, v := range arr` | Dizi/slice üzerinde |
-| **If** | `if koşul {}` | Parantez yok, `{}` zorunlu |
+| **If** | `if koşul {}` | Koşul parantezi isteğe bağlı, `{}` zorunlu |
 | **If + statement** | `if x := f(); x > 0 {}` | Ön-işlem + koşul |
 | **Switch** | `switch val { case ... }` | Otomatik break |
 | **Switch + fallthrough** | `case 1: ... fallthrough` | Bir sonraki case'e git |
@@ -419,15 +419,14 @@ func main() {
 
 ---
 
-## 🎯 Pratik Örnek — Tarama Programı
+## 🎯 Tam Örnek — Port Numaralarını Sınıflandırma
+
+Bu program ağ bağlantısı kurmaz; yalnızca sayı aralığında dönüp bilinen port numaraları için etiket yazdırır.
 
 ```go
 package main
 
-import (
-    "fmt"
-    "time"
-)
+import "fmt"
 
 func taramaYap(baslaPort, bitisPort int) {
     fmt.Println("Tarama başlıyor...")
@@ -459,17 +458,25 @@ func main() {
     
     taramaYap(1, 1000)
     
-    // Program bıittiğinde defer çalışır
+    // Program bittiğinde defer çalışır
 }
 ```
 
 ---
 
-## ✅ Faz 2 — Bitti
+## Önceki çalışma kaydı
+
+Bu işaretler ilk notlardaki kişisel ilerleme kaydıdır; bu düzenlemede bağımsız yeterlilik doğrulaması yapılmadı. Güncel tekrar adımları [yol haritasındadır](YOL-HARITASI.md).
 - [x] For döngüsü (klasik, while, sonsuz, range)
-- [x] If-else (parantez yok, `{}` zorunlu)
-- [x] If + kısa statement (Go'ya özgü)
+- [x] If-else (koşul parantezi isteğe bağlı, `{}` zorunlu)
+- [x] If + kısa başlangıç ifadesi
 - [x] Switch (otomatik break, fallthrough)
 - [x] Defer (temizlik, LIFO, değişken değeri)
 
 **Sırada:** Slice, Map, Struct (Faz 2 devam)
+
+## Kaynaklar
+
+- [Go dil belirtimi — if](https://go.dev/ref/spec#If_statements)
+- [Go dil belirtimi — defer](https://go.dev/ref/spec#Defer_statements)
+- [A Tour of Go — defer](https://go.dev/tour/flowcontrol/12)

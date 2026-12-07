@@ -1,40 +1,73 @@
-# Faz 0 — Kurulum & Toolchain
+# Go Kurulumu ve Temel Araçlar
 
-## Go'yu kurma (Windows)
-1. https://go.dev/dl/ adresinden **Windows MSI** installer'ı indir (`goX.XX.X.windows-amd64.msi`).
-2. Çift tıkla, kur. Installer PATH'i otomatik ayarlar.
-3. **Yeni bir terminal aç** (PATH'in yenilenmesi için) ve doğrula:
-   ```
-   go version
-   ```
+## Windows kurulumu
 
-> Not: GOPATH ile uğraşma, üçüncü parti "version manager" kurma. Go 1.21+ toolchain
-> versiyon seçimini kendi hallediyor. Sade tut.
+1. [Resmî indirme sayfasından](https://go.dev/dl/) sistemine uygun Windows yükleyicisini indir.
+2. Kurulumu tamamla ve PATH değişikliğinin görünmesi için yeni terminal aç.
+3. Kurulumu doğrula:
 
-## Öğrenilecek temel komutlar
-| Komut | Ne yapar |
-|-------|----------|
-| `go run main.go` | Derleyip anında çalıştırır (dev sırasında) |
-| `go build` | Binary (.exe) üretir |
-| `go mod init <isim>` | Yeni modül başlatır (go.mod dosyası) |
-| `go mod tidy` | Bağımlılıkları temizler/ekler |
-| `go test ./...` | Tüm testleri çalıştırır |
-| `gofmt -w .` | Kodu Go standardına göre formatlar |
-| `go vet ./...` | Statik hata avı |
+```sh
+go version
+```
 
-## İlk çalışan program (hello)
+Bu depodaki mevcut üç alıştırma standart kütüphane kullanan bağımsız dosyalardır. Repo kökünden örneğin:
+
+```sh
+go run projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go
+```
+
+Bu dosya bazındaki kullanım için `go mod init` çalıştırmak gerekmez.
+
+## Temel komutlar ve kapsamları
+
+| Komut | Ne yapar? |
+| --- | --- |
+| `go run path/to/main.go` | Belirtilen dosyayı derleyip çalıştırır |
+| `go build -o build/report.exe projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go` | Windows'ta belirtilen dosyayı çalıştırılabilir çıktıya derler; önce build klasörünü oluştur |
+| `gofmt -w path/to/main.go` | Dosyayı standart Go biçimine getirir; dosyayı değiştirir |
+| `go vet path/to/main.go` | Dosya üzerinde yaygın hataları kontrol eder |
+
+`go vet` bir programın bütün durumlarda doğru çalıştığını kanıtlamaz; girdi ve çıktı denemeleri de gerekir.
+
+## İlk tam program
+
+Aşağıdaki kodu yerel bir `main.go` dosyasına kaydedip `go run main.go` ile çalıştırabilirsin:
+
 ```go
 package main
 
 import "fmt"
 
 func main() {
-    fmt.Println("Merhaba Go")
+    fmt.Println("Hello, Go")
 }
 ```
-Çalıştır: `go run main.go`
 
-## Durum
-- [ ] Go kuruldu (`go version` çalışıyor)
-- [ ] İlk `hello` programı çalıştı
-- [ ] `go`, `git` komutları terminalden erişilebilir
+Bu ilk örnek görev olarak verilmiştir; depoda ayrıca `main.go` dosyası bulunduğu anlamına gelmez.
+
+## Daha sonra: modüller
+
+Bir proje birden fazla pakete veya bağımlılığa ihtiyaç duyduğunda, o projenin dizininde modül başlatılabilir:
+
+```sh
+go mod init example.com/my-learning-project
+go mod tidy
+go test ./...
+go vet ./...
+```
+
+Buradaki `example.com/my-learning-project` örnek modül yoludur. Mevcut depoda henüz `go.mod` yoktur; modül komutlarını repo için hazırlanmış kurulum adımları gibi değerlendirme.
+
+`GOPATH`'i başlangıçta elle değiştirmen genellikle gerekmez. Go'nun araç zinciri seçimi `go`, `toolchain` bildirimlerine ve `GOTOOLCHAIN` ayarına bağlıdır; her kurulumda aynı davranışı varsayma.
+
+## Kendi ortamımda kontrol
+
+- [ ] `go version` çıktısını kaydettim.
+- [ ] Küçük bir program çalıştırdım.
+- [ ] Dosya bazında komutlarla modül komutlarının farkını açıklayabiliyorum.
+
+## Kaynaklar
+
+- [Go kurulumu](https://go.dev/doc/install)
+- [Go modüllerine giriş](https://go.dev/doc/tutorial/create-module)
+- [Go araç zinciri seçimi](https://go.dev/doc/toolchain)

@@ -4,6 +4,8 @@
 
 ---
 
+> Kod parçalarının bir bölümü yalnızca sözdizimini göstermek içindir; tek başına tam program değildir. Hatalı örnekler ayrıca işaretlenmiştir. İlerleme kutuları bağımsız tekrar için açık bırakılmıştır.
+
 ## 1️⃣ Exported vs Unexported (Erişim Kuralı)
 
 **Ne işe yarar?** Go'da erişim (public/private) **ismin ilk harfi** ile belirtilir.
@@ -72,8 +74,8 @@ func main() {
     y := "merhaba"      // string (Go otomatik belirler)
     z := 3.14           // float64 (Go otomatik belirler)
     
-    // Bu ise HATAAAAA:
-    // x := 5          → fonksiyon dışında = Syntax Error
+    // Aynı blokta yeni değişken olmadan tekrar x := 5 yazmak hatadır.
+    // Fonksiyon dışında := kullanmak da ayrıca geçersizdir.
 }
 ```
 
@@ -84,7 +86,7 @@ x := 5
 // var x int = 5  (Go derleyicisi otomatik belirler)
 ```
 
-**Neden `:=`?** Yazı yazarken hızlı (3 karakter), `var x int = 5` yerine.
+**Neden `:=`?** Yazı yazarken hızlı (2 karakter), `var x int = 5` yerine.
 
 ---
 
@@ -140,7 +142,7 @@ var f float64   // f = 0.0 (ondalık için sıfır)
 |---|---|---|
 | **Yazım** | `x := 5` | `var x int = 5` |
 | **Nerede kullan** | Sadece fonksiyon içinde | Her yerde |
-| **Tür belirtmek** | İsteğe bağlı (otomatik) | İsteğe bağlı |
+| **Tür belirtmek** | Sol tarafta yazılmaz; ifadeden çıkarılır | İsteğe bağlı |
 | **Değer ister mi** | Zorunlu | Opsiyonel (yoksa zero value) |
 | **Hız** | Daha kısa yazmak | Açık olmak, global değişken |
 
@@ -183,7 +185,8 @@ var y float64
 ```go
 var x, y int              // İkisi de int
 var minPort, maxPort int  // İkisi de int (bir kez yazarsın)
-var port int, host string // Port int, host string
+var port int             // Farklı tipler ayrı bildirilir
+var host string
 
 // Çoklu ve değer:
 var x, y int = 1, 2       // x=1, y=2
@@ -193,14 +196,16 @@ var x, y int = 1, 2       // x=1, y=2
 
 ---
 
-## 5️⃣ Kapsam (Scope) — Nerede Yaşarsa
+## 5️⃣ Kapsam (Scope) — Nerede Erişilir?
 
-**Değişkenler iki yerde yaşar:**
+**Paket ve fonksiyon bildirimlerinin kapsamını ayıralım:**
 
-| Seviye | Nerede | Erişim | Yaşam |
-|---|---|---|---|
-| **Paket (Global)** | `func` dışında, dosya üstü | O paket içindeki tüm fonksiyon | Program kapanana kadar |
-| **Fonksiyon (Local)** | `func` içinde, `{}` arası | Sadece o fonksiyon | Fonksiyon bitene kadar |
+| Seviye | Nerede | Kapsam |
+|---|---|---|
+| **Paket** | Fonksiyon dışında bildirilen değişken | Aynı paketin dosyaları; dışarıdan erişim için exported ad |
+| **Yerel** | Fonksiyon veya iç blokta bildirilen değişken | Bildirimden sonra içinde bulunduğu en iç bloğun sonuna kadar |
+
+Kapsam ile bellek ömrü aynı şey değildir. Örneğin bir closure, fonksiyon döndükten sonra da bir değişkeni kullanabilir.
 
 **Syntax:**
 ```go
@@ -213,16 +218,17 @@ func fonk1() {
 }
 
 func fonk2() {
-    // localX ?  → Erişemez, hata: undefined (tanımlanmamış)
-    // globalX ? → Erişir, 100 değeri
+    // localX burada kapsam dışında; fonk1 içinde ise kullanılmadığı için
+    // o örnek ayrıca derleme hatası verir.
+    // globalX paket kapsamında erişilebilir.
 }
 ```
 
 ---
 
-## 6️⃣ Fonksiyon Satırı Başı Kuralı
+## 6️⃣ Paket Seviyesinde Bildirimler
 
-Fonksiyon **dışında** bir satır **mutlaka** şu anahtar kelimelerden biriyle başlamalı:
+Kaynak dosyası `package` bildirimiyle başlar. Ardından import bildirimleri ve üst düzey bildirimler gelir. Paket seviyesinde atama veya `:=` gibi bağımsız ifadeler kullanılamaz. Bildirim türleri:
 
 - `var` — değişken
 - `func` — fonksiyon
@@ -238,7 +244,7 @@ x := 5              // ❌ HATA! Paket seviyesinde := kullanamazsın
 
 var x = 5           // ✅ DOĞRU
 
-ipAdresi = "1.1.1.1" // ❌ HATA! Satır bir keyword ile başlamalı
+ipAdresi = "1.1.1.1" // ❌ HATA! Paket seviyesinde bağımsız atama yapılamaz
 
 var ipAdresi = "1.1.1.1"  // ✅ DOĞRU
 
@@ -328,7 +334,8 @@ rune   = int32      // Unicode karakter ('A', 'Ş', '😀')
 var x int = 100
 var y float64 = float64(x)    // ✅ Açıkça dönüştür
 
-// var y = x  // ❌ HATA! Go otomatik çevirmez
+// var y float64 = x  // ❌ HATA! Tipi belli int, float64'e atanamaz
+var z = x             // ✅ DOĞRU: z de int olur; dönüşüm yapılmaz
 
 // int'ten float'a:
 sonuc := float64(1000) / 40.0  // ✅ İki taraf float64
@@ -360,7 +367,7 @@ y := 3.14            // float64 (ondalık olduğu için — hassasiyet)
 z := 0.5 + 0.3i      // complex128 (karmaşık sayı)
 ```
 
-> **Ders:** `:=` size sığması için en geniş tipi seçer. Bellek kritikse `var x uint8 = 42` ile elle belirt.
+> **Ders:** `:=` en geniş tipi seçmez. Tipi belli bir ifade kendi tipini taşır; türsüz sabitler varsayılan tipe dönüşür (`42` için `int`, `3.14` için `float64`). Değer o tipe sığmazsa daha geniş tip seçilmez, derleme hatası oluşur. İstenen tipi `var x uint8 = 42` veya `x := uint8(42)` ile belirt.
 
 ---
 
@@ -379,33 +386,17 @@ func main() {
 }
 ```
 
-### `:=` ile `const` kullanılamaz (3 sebep):
-1. **`:=` = değişken kısayolu** (arka planda `var`). Sabit değişmez, çelişki.
-2. **Compile-time garanti:** Derleyici açıkça `const` görmek ister.
-3. **Okunabilirlik:** `const` okunca kodun `HedefPort` değişmeyeceği belli.
+### Neden `const` ile `:=` kullanılamaz?
 
-**Karşılaştırma:**
+`:=`, başlangıç ifadeleri olan bir değişken bildiriminin kısa biçimidir. Sabit bildirimleri ise dilin ayrı `const` sözdizimini kullanır:
+
 ```go
-const SafBir = 443         // Asla değişmez, betona kazı
-
-var AyarlanabilirPort int = 443  // Sonra değiştirebilirim
+const FixedPort = 443
+var configurablePort int = 443
+// const otherPort := 80 // Geçersiz sözdizimi
 ```
 
-**Zero value yoktur:** const her zaman değer ister.
-
-### Sabite atama denemesi → derleme hatası
-`MaxPort = 100` yazarsan Go şu hatayı verir (runtime'da değil, **derlenmez**):
-```
-cannot assign to MaxPort (neither addressable nor a map index expression)
-```
-Sebep: const bir bellek hücresi değildir; değeri derleme anında doğrudan koda gömülür, o yüzden "atanacak bir yer" yoktur.
-
-### Neden `const` ile `:=` kullanılamaz? (3 sebep derinlemesine)
-1. **`:=` = değişken kısayolu.** Arka planda `var` + tip çıkarımıdır (`x := 10` → `var x int = 10`). `var` değiştirilebilir, `const` değişmez → değişken kısayolunu sabit için kullanmak mantıksal çelişki.
-2. **Compile-time vs run-time.** `const` derlemede kesinleşip gömülür; `:=` run-time'da hafızada yer açan yerel değişken içindir. Derleyici garanti için açıkça `const` görmek ister.
-3. **Okunabilirlik.** `HedefPort := 443` değişken mi sabit mi belli değil; `const HedefPort = 443` belirsizliği kaldırır.
-
-> **Kısa özet:** `:=` → "değişken, sonra değiştirebilirim" · `const` → "asla değişmez, betona kaz"
+Sabitler değiştirilemez. `FixedPort = 80` bir derleme hatasıdır. Sabit değerlerin nasıl makine koduna dönüştürüldüğü uygulama ayrıntısıdır; `:=` kullanmak da tek başına stack veya heap yerleşimini belirlemez.
 
 ---
 
@@ -424,12 +415,20 @@ Sebep: const bir bellek hücresi değildir; değeri derleme anında doğrudan ko
 
 ---
 
-## ✅ Faz 1 — Bitti
+## Önceki çalışma kaydı
+
+Bu işaretler ilk notlardaki kişisel ilerleme kaydıdır; bu düzenlemede bağımsız yeterlilik doğrulaması yapılmadı. Güncel tekrar adımları [yol haritasındadır](YOL-HARITASI.md).
 - [x] Exported/unexported (ilk harf kuralı)
 - [x] `fmt`, `:=`, `var`, type-last, zero value
-- [x] Scope (paket vs fonksiyon), satır başı keyword kuralı
+- [x] Scope (paket vs blok), paket seviyesindeki bildirimler
 - [x] Named return + naked return
 - [x] Basic types, `byte`/`rune` alias, mimariye bağlı `int`
 - [x] Explicit conversion `T(v)` (Go otomatik çevirmez)
 - [x] Type inference & default tipler
 - [x] `const` kuralları + overflow compile-time yakalama
+
+## Kaynaklar
+
+- [Go dil belirtimi — değişkenler](https://go.dev/ref/spec#Variable_declarations)
+- [Kapsam](https://go.dev/ref/spec#Declarations_and_scope)
+- [Sabitler](https://go.dev/ref/spec#Constants)

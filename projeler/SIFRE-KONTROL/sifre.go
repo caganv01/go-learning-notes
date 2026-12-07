@@ -8,7 +8,7 @@ import (
 func main() {
 	var pass string
 	fmt.Print("Şifrenizi giriniz:  ")
-	// Boşluk ve satır sonunu dogru yakalamk ıcın scanLn kullandık
+	// Scanln tek sözcük okur; boşluklu girdiyi bütünüyle okumaz. Hata kontrolü ayrıca çalışılacak.
 	fmt.Scanln(&pass)
 	// İçerik kontrolunde kullanılacak degıskenlerı tanımlarız
 	var hLetter, hDigit, hSymbol bool
@@ -41,7 +41,7 @@ func main() {
 		contentMSG = "(Özel İçerik)"
 	}
 
-	// Switch kullanarak uzunluk kontrolü yaparız
+	// len(pass) bayt sayısıdır; bu temel alıştırmada karakter sayısı olarak yorumlanmamalı.
 	fmt.Print("Şifre gücü: ")
 	switch {
 	case len(pass) <= 5:

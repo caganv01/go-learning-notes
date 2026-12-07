@@ -3,7 +3,7 @@
 > Kural: Kodu **kendim** yazacağım. Sadece Gün 1 kavramları (var/:=, type-last, zero value,
 > scope, named return, byte/rune, explicit conversion, type inference, const).
 > Henüz `if`/`for`/`switch` YOK — hepsi bunlarsız çözülebilir.
-> Her görev için `projeler/alistirmalar/` altında ayrı `.go` dosyası aç, `go run` ile çalıştır.
+> Bu dosya görev listesidir. İlk alıştırmaların çözümleri depoda ayrı kaynak dosyaları olarak bulunmuyor. Yeni çözümleri her biri kendi dizininde tek `main` programı olacak şekilde ekle ve dosya bazında `go run` ile çalıştır.
 
 ---
 
@@ -64,7 +64,7 @@ Bir tarama süresi hesabı:
 ## Görev 6 — Named Return + Naked Return (BİRLEŞTİRME)
 Bir fonksiyon yaz: `hedefOzeti(ip string, port int)` →
 - İsimli dönüş değerleri: `(adres string, guvenli bool)`
-- Gövdede: `adres = ip` (basitçe), `guvenli = false` ata
+- Gövdede: `adres = fmt.Sprintf("%s:%d", ip, port)`, `guvenli = false` ata
 - Sonda **naked return** (`return`) kullan
 - `main`'den çağır, sonucu yazdır
 
@@ -87,6 +87,6 @@ type Hedef struct {
 
 ---
 
-## Kontrol
-- [+] Görev 1  - [+] Görev 2  - [+] Görev 3
-- [+] Görev 4  - [+] Görev 5  - [+] Görev 6  - [ ] Bonus
+## Önceki çalışma kaydı
+
+İlk notlarda Görev 1–6 tamamlandı olarak işaretlenmişti; Bonus açıktı. Bu görevlerin ayrı çözüm dosyaları şu an depoda bulunmadığından, bu kayıt kaynak kodu doğrulaması veya yeni bir tamamlanma iddiası olarak sunulmaz. Bağımsız tekrar için [yol haritasını](YOL-HARITASI.md) kullan.

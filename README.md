@@ -1,38 +1,68 @@
-# GO-LANG — Go Öğrenme Yolculuğum 🐹
+# Go Learning Notes / Go Öğrenme Notları
 
-Proje odaklı, faz faz Go öğrenme deposu. Her fazı bir projeyle kapatıyorum ve kodu kendim yazıyorum.
-Odak: güvenlik / pentest tooling (nuclei, ffuf, httpx gibi araçların yazıldığı dil).
+## Türkçe
 
-## 📚 Kaynaklar
-- [A Tour of Go](https://go.dev/tour/) — interaktif temel tur (buradan başla)
-- [Effective Go](https://go.dev/doc/effective_go) — idiomatic Go (en kritik doküman)
-- [Go by Example](https://gobyexample.com/) — çalıştırılabilir örnekler (referans)
-- [Learn Go with Tests](https://quii.gitbook.io/learn-go-with-tests) — TDD ile Go
-- [The Go Blog](https://go.dev/blog/) — concurrency & error handling yazıları
+Go öğrenirken tuttuğum kişisel notlar ve yazdığım küçük alıştırmalar. C geçmişimle karşılaştırmalar yaparak dilin temellerini, kontrol akışını ve ileride güvenlik araçları geliştirmekte kullanabileceğim kavramları çalışıyorum.
 
-## 🗺️ Roadmap & İlerleme
+Bu depo devam eden bir öğrenme arşividir. Çalışma planları gelecekteki hedefleri gösterir; mevcut dosyalar aşağıda ayrı listelenmiştir. Notların bulunması veya bir alıştırmanın çalışması, konunun tamamen öğrenildiği anlamına gelmez.
 
-👉 **Gün gün detaylı plan:** [notlar/YOL-HARITASI.md](notlar/YOL-HARITASI.md)
+### İçerik
 
+| Dosya | Kapsam |
+| --- | --- |
+| [Kurulum ve araçlar](notlar/00-kurulum.md) | Go kurulumu ve temel komutlar |
+| [Temel alıştırmalar](notlar/01-alistirmalar.md) | Değişkenler, tipler, sabitler ve fonksiyon görevleri |
+| [Go temelleri](notlar/Faz1-Temeller.md) | Tanımlamalar, kapsam, tip dönüşümü ve dönüş değerleri |
+| [Kontrol akışı](notlar/Faz2-KontrolAkisi.md) | for, if, switch ve defer |
+| [Proje görevleri](notlar/Faz2-Projeler.md) | Alıştırma hedefleri ve henüz uygulanmamış fikirler |
+| [Yol haritası](notlar/YOL-HARITASI.md) | Mevcut içerik ve sonraki çalışma adımları |
+| [Alıştırma dizini](projeler/README.md) | Depodaki üç Go programı ve çalıştırma komutları |
 
-| Faz | Konu | Proje | Durum |
-|-----|------|-------|-------|
-| 0 | Kurulum & toolchain | — | 🔄 Devam ediyor |
-| 1 | Temeller (struct, slice, interface, error, defer) | Port tarayıcı (CLI) | ⬜ |
-| 2 | Stdlib, CLI & test (net/http, os, flag, json, testing) | HTTP prober / subdomain enumerator | ⬜ |
-| 3 | Concurrency (goroutine, channel, select, context) | Paralel tarayıcı (worker pool) | ⬜ |
-| 4 | Web/API + DB (net/http, database/sql, PostgreSQL) | Tarama sonuçları API + DB | ⬜ |
+### Mevcut alıştırmalar
 
-**Durum işaretleri:** ⬜ başlanmadı · 🔄 devam · ✅ bitti
+- [IP raporu](projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go): Sabit IP/port listelerini özetler; ağ bağlantısı veya port taraması yapmaz.
+- [Parola kontrolü](projeler/SIFRE-KONTROL/sifre.go): Girdi uzunluğunu ve karakter türlerini sınıflandıran başlangıç alıştırmasıdır. Sonucu gerçek bir güvenlik değerlendirmesi olarak kullanma.
+- [defer denemesi](projeler/deneme.go): Ertelenen çağrıların ters sırada çalışmasını gösterir.
 
-## 📂 Yapı
+### Çalıştırma
+
+[Go](https://go.dev/dl/) kurulu olmalı. Repo kökünde her dosyayı ayrı çalıştır:
+
+```sh
+go run projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go
+go run projeler/SIFRE-KONTROL/sifre.go
+go run projeler/deneme.go
 ```
-GO-LANG/
-├── notlar/        → faz faz markdown notlar (öğrendiklerim)
-└── projeler/      → her proje kendi Go modülü
-```
 
-## ⏱️ Hedef
-Günde 1-2 saat: rahat kod yazma ~2-3 ay, iş görür seviye ~4-6 ay.
+Mevcut programlar standart kütüphaneyle çalışan bağımsız dosyalardır; bu kullanım için `go.mod` gerekmez. Henüz oluşturulmamış modüller için `go test ./...` gibi komutları repo kökünde çalıştırmak yerine [kurulum notundaki](notlar/00-kurulum.md) açıklamayı izle.
 
-## Başlangıç: 2026-08-04
+Notlar Türkçe tutulur. Yeni alıştırmalarda İngilizce adlar ve yorumlar kullanılır; mevcut başlangıç kodlarının dili ve program mantığı korunmuştur. Çalışan tam örneklerle kavramsal kod parçaları notlarda ayrıca belirtilir.
+
+## English
+
+Personal notes and small exercises written while learning Go, with comparisons to C and an interest in future security tooling.
+
+This is an ongoing learning archive. The [note index above](#içerik), [exercise index](projeler/README.md), and [roadmap](notlar/YOL-HARITASI.md) distinguish existing work from planned topics.
+
+The repository currently contains three standalone programs:
+
+- A report over hardcoded IP/port data, with no network scanning.
+- A basic password-input classification exercise, with limitations documented in the exercise index.
+- A demonstration of deferred calls running in reverse order.
+
+Install Go and run each source file separately using the commands above. The current programs use only the standard library and do not require a module for these file-based commands.
+
+Learning notes remain in Turkish. New exercises use English identifiers and comments; the original beginner programs are retained with their existing language and logic.
+
+## Verification / Doğrulama
+
+Windows üzerinde Go 1.26.5 ile üç alıştırmanın çalıştırılması ve dosya bazında `go vet` kontrolü doğrulanmıştır. Ayrıntılar [alıştırma dizinindedir](projeler/README.md#verification--doğrulama).
+
+The three exercises were run and checked with file-based `go vet` on Windows with Go 1.26.5. This verifies those runs, not every input or every snippet in the notes.
+
+## References / Kaynaklar
+
+- [A Tour of Go](https://go.dev/tour/)
+- [Go language specification](https://go.dev/ref/spec)
+- [Effective Go](https://go.dev/doc/effective_go)
+- [Go by Example](https://gobyexample.com/)

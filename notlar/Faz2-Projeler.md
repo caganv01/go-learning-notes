@@ -1,13 +1,15 @@
 # 🎯 Faz 2 — Proje Görevleri (Gündelik + Siber Güvenlik)
 
 > Faz 1-2'yi kullanarak 4 proje. Her birini `projeler/` altında kendi klasöründe yap.
-> Kodu **sen** yazacaksın, takıldığında "nasıl yapacağım" sorabilirsin.
+> Bu belge alıştırma yönergeleridir. Mevcut çözümler [alıştırma dizininde](../projeler/README.md) listelenir; işletim sistemi tahmini ve denetim simülasyonu henüz uygulanmamıştır.
+
+> Aşağıdaki hedef çıktılar görev tanımıdır; doğrulanmış program çıktısı değildir. Tam program olmayan parçalar gerekli import ve çevre kodunu içermez.
 
 ---
 
 ## Proje 1 — Şifre Gücü Kontrolörü 🔐
 
-**Senaryo:** Bir başladı şifre oluştururken, o şifrenin güvenli olup olmadığını kontrol eden bir tool.
+**Senaryo:** Uzunluk ve karakter sınıflarını inceleyen bir başlangıç alıştırması. “Güçlü” gibi etiketler alıştırmanın kendi basit kurallarıdır; gerçek parola güvenliğini ölçmez.
 
 **Hedef:**
 ```
@@ -19,7 +21,7 @@
 ```
 
 **Yapılacaklar:**
-1. Kullanıcıdan şifre al (fmt.Scanln)
+1. Uydurma bir deneme girdisi al. Mevcut çözüm `fmt.Scanln` kullanıyor; boşluk içeren satırı bütünüyle okumadığını ve hata kontrolü gerektiğini gözlemle.
 2. Şifre **uzunluğuna** göre kontrol et:
    - 0-5 → Çok kısa ❌
    - 6-8 → Zayıf ⚠️
@@ -36,23 +38,23 @@
 // Komut satırı:
 // go run password.go
 // Şifrenizi girin: Test123!
-// Uzunluk: 9 | İçerik: Harf+Rakam+Sembol
-// Sonuç: ORTA GÜÇ (9-12 karakter + karışık içerik)
+// Uzunluk: 8 bayt (ASCII) | İçerik: Harf+Rakam+Sembol
+// Sonuç: ZAYIF (bu alıştırmanın 6-8 aralığına göre)
 ```
 
 **İpuçları:**
 - `strings.Contains()` kullan (paket: `strings`)
-- `len()` ile uzunluk bul
+- `len(string)` bayt sayısı verir. `utf8.RuneCountInString` Unicode kod noktalarını sayar; ikisi de her zaman kullanıcının gördüğü karakter sayısı değildir.
 - `rune` ile her karakteri kontrol et
 - Switch + if birlikte kullan
 
-**Klasör:** `projeler/02-password-checker/`
+**Mevcut çözüm:** [projeler/SIFRE-KONTROL/sifre.go](../projeler/SIFRE-KONTROL/sifre.go)
 
 ---
 
 ## Proje 2 — IP Tarama Raporu 📡
 
-**Senaryo:** Güvenlik testi sırasında taradığın IP'ler ve portları bir dosyaya yazıp raporlayan tool.
+**Senaryo:** Sabit IP/port listelerini konsola yazıp özetleyen simülasyon. Mevcut çözüm ağ taramaz ve dosyaya yazmaz; bunlar ileride ayrı görevler olabilir.
 
 **Hedef:**
 ```
@@ -101,9 +103,9 @@ Ortalama/Hedef: 2.5
 - `var hedefler []string` ile bir dizi yap
 - Nested for (IP'ler + portlar)
 - `defer` + `fmt.Println()` sonunda özet için
-- Toplam port sayısı + hedef sayısı = ortalama
+- Ortalama = `float64(toplamPort) / float64(toplamHedef)`; hedef sayısı sıfırsa bölme yapma.
 
-**Klasör:** `projeler/03-scan-report/`
+**Mevcut çözüm:** [projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go](../projeler/IP-SCAN-REPORT/IP-SCAN-REPORT.go)
 
 ---
 
@@ -133,8 +135,10 @@ Sonuç: Android 11 ✓
 2. **Switch** ile her UA'yı kontrol et:
    - "Windows" varsa → Windows
    - "iPhone" varsa → iOS
-   - "Linux" varsa → Linux
    - "Android" varsa → Android
+   - "Linux" varsa → Linux
+
+Android User-Agent metinleri genellikle Linux ifadesini de içerir; daha özel kontrolü önce yap. User-Agent kullanıcı tarafından değiştirilebildiği için sonucu doğrulanmış işletim sistemi bilgisi olarak sunma.
    - Yoksa → Bilinmeyen
 3. **If + short statement** kullanarak version bilgisi çıkar
 4. Sonucu yaz
@@ -152,7 +156,7 @@ Sonuç: Android 11 ✓
 - Switch + case'ler farklı OS'ler için
 - If-else ile version parsing
 
-**Klasör:** `projeler/04-ua-detector/`
+**Durum:** Planlanan görev; henüz çözüm dosyası yok.
 
 ---
 
@@ -222,7 +226,7 @@ Durum: SAĞLIKLI
 - Defer'ı main'in başında yaz
 - `float64(basarili) / float64(toplam) * 100` ile yüzde hesapla
 
-**Klasör:** `projeler/05-security-audit/`
+**Durum:** Planlanan simülasyon; henüz çözüm dosyası yok. Rastgele üretilen sonuçlar gerçek firewall, SSH veya dosya bütünlüğü denetimi değildir.
 
 ---
 
@@ -245,7 +249,7 @@ Durum: SAĞLIKLI
 4. Başarı kriterini karşılıyor mu kontrol et
 5. Tamamlayınca **commit + push**:
    ```bash
-   git add projeler/02-password-checker/
+   git add projeler/SIFRE-KONTROL/
    git commit -m "Proje 1: Password Checker tamam"
    git push
    ```
@@ -253,11 +257,12 @@ Durum: SAĞLIKLI
 
 ---
 
-## ✅ Her Proje Tamamlandığında
-- [ ] Proje 1 — Password Checker
-- [ ] Proje 2 — Scan Report
-- [ ] Proje 3 — UA Detector
-- [ ] Proje 4 — Security Audit
+## Mevcut durum
+
+- Password Checker: Başlangıç çözümü depoda mevcut; yönergenin tamamı doğrulanmış sayılmaz.
+- Scan Report: Sabit veri kullanan başlangıç çözümü depoda mevcut.
+- UA Detector: Plan.
+- Security Audit: Plan.
 
 **Tamamlayınca:** Faz 3'e (Slice, Map, Struct) geçeriz.
 

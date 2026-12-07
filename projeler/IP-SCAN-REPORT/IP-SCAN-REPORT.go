@@ -22,7 +22,7 @@ func main() {
 
 	defer func() {
 		fmt.Printf("Toplam hedef : [%d] | Toplam Açik Port : [%d] | Ortalama : [%.1f]\n", tHedef, tPort, float64(tPort)/float64(tHedef))
-	}() // Sondaki () parantezler bu isimsiz fonksiyonu anında çağırmaya yarar
+	}() // Çağrı defer ile main dönüşüne ertelenir; closure sayaçların son değerlerini okur.
 
 	for i, ip := range hedefler {
 		tHedef++

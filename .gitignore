@@ -11,9 +11,10 @@ go.work.sum
 
 # Derlenmiş binary'ler (build çıktıları)
 /bin/
+/build/
 **/dist/
 
-# Bağımlılık dizini (modüller kullanıyoruz, vendor'ı ignore etme gerekirse aç)
+# Bağımlılık dizini (ileride modül eklenirse gerektiğinde değerlendir)
 # vendor/
 
 # IDE / editör
